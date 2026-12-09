@@ -116,7 +116,6 @@ export const authService = {
       createData.session_state = session_state;
     }
 
-    // Prisma rejects upsert with empty update object, so short-circuit to findUnique
     const whereClause = {
       provider_providerAccountId: {
         provider,
@@ -124,27 +123,29 @@ export const authService = {
       },
     };
 
-    if (Object.keys(updateData).length === 0) {
-      const existingAccount = await prisma.account.findUnique({
-        where: whereClause,
-      });
+    const existingAccount = await prisma.account.findUnique({
+      where: whereClause,
+    });
 
-      if (existingAccount) {
+    if (existingAccount) {
+      // never let one sign-in take over an oauth account linked to another user
+      if (existingAccount.userId !== userId) {
+        throw new Error("OAuth account is already linked to another user");
+      }
+
+      if (Object.keys(updateData).length === 0) {
         return existingAccount;
       }
 
-      return await prisma.account.create({
-        data: createData,
+      return await prisma.account.update({
+        where: whereClause,
+        data: updateData,
       });
     }
 
-    const account = await prisma.account.upsert({
-      where: whereClause,
-      update: updateData,
-      create: createData,
+    return await prisma.account.create({
+      data: createData,
     });
-
-    return account;
   },
 
   /**

@@ -1,4 +1,4 @@
-import { router, publicProcedure, protectedProcedure } from "../trpc.js";
+import { router, internalProcedure, protectedProcedure } from "../trpc.js";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { authService } from "../services/auth.service.js";
@@ -18,7 +18,7 @@ const googleAuthSchema = z.object({
 });
 
 export const authRouter = router({
-  googleAuth: publicProcedure
+  googleAuth: internalProcedure
     .input(googleAuthSchema)
     .mutation(async ({ input, ctx }) => {
       try {
@@ -71,7 +71,7 @@ export const authRouter = router({
       return authService.getSession(ctx.user);
     }
   ),
-  generateJWT: publicProcedure
+  generateJWT: internalProcedure
     .input(z.object({ email: z.string() }))
     .mutation(({ input }) => {
       return { token: generateToken(input.email) };

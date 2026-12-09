@@ -70,6 +70,8 @@ Then edit `apps/api/.env` and fill in the required values:
 # Required
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/opensox?schema=public"
 JWT_SECRET="replace-with-a-strong-random-secret"
+# Must match apps/web/.env.local
+INTERNAL_API_SECRET="replace-with-a-strong-random-secret"
 
 # Optional (good defaults shown)
 PORT=8080
@@ -84,6 +86,7 @@ GITHUB_PERSONAL_ACCESS_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Notes:
 - DATABASE_URL: point this to your PostgreSQL instance. Example for local Postgres is shown above.
 - JWT_SECRET: generate one, e.g. `openssl rand -base64 32` or `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+- INTERNAL_API_SECRET: shared by the web and API apps. It authenticates server-to-server auth calls made during OAuth sign-in, so it must be identical in both env files.
 - CORS_ORIGINS: comma-separated list of allowed origins. Keep `http://localhost:3000` for local web app.
 
 ### Frontend (`apps/web/.env.local`)
@@ -105,6 +108,8 @@ GOOGLE_CLIENT_SECRET="your-google-oauth-client-secret"
 GITHUB_CLIENT_ID="your-github-oauth-client-id"
 GITHUB_CLIENT_SECRET="your-github-oauth-client-secret"
 NEXTAUTH_SECRET="replace-with-a-strong-random-secret"
+# Must match apps/api/.env
+INTERNAL_API_SECRET="replace-with-a-strong-random-secret"
 
 # Recommended for production (optional for local dev)
 NEXTAUTH_URL="http://localhost:3000"
@@ -120,6 +125,7 @@ Notes:
 - Google OAuth: create credentials in Google Cloud Console (OAuth 2.0 Client ID), add Authorized redirect URIs for NextAuth (e.g., `http://localhost:3000/api/auth/callback/google`).
 - GitHub OAuth: create an OAuth app at https://github.com/settings/developers, add the authorization callback URL (e.g., `http://localhost:3000/api/auth/callback/github`), then copy its client ID and secret into `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
 - NEXTAUTH_SECRET: generate one just like `JWT_SECRET`. It’s used by NextAuth; it can be different from the backend secret.
+- INTERNAL_API_SECRET: must be identical to the value in `apps/api/.env`. It is used only by server-side NextAuth callbacks and is never exposed to the browser.
 
 After creating these files, restart your dev servers so changes take effect.
 

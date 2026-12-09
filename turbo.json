@@ -10,6 +10,7 @@
         "GITHUB_TOKEN",
         "GIT_SSH_KEY",
         "NEXTAUTH_SECRET",
+        "INTERNAL_API_SECRET",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
         "NEXTAUTH_URL",
