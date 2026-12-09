@@ -26,6 +26,7 @@ export const authRouter = router({
           email: input.email,
           firstName: input.firstName,
           authMethod: input.authMethod,
+          providerAccountId: input.providerAccountId,
         };
         const authResult = await authService.handleGoogleAuth(
           ctx.db.prisma,
