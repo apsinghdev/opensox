@@ -91,14 +91,7 @@ Notes:
 
 ### Frontend (`apps/web/.env.local`)
 
-Copy the example environment file and update it with your values:
-
-```bash
-cd apps/web
-cp .env.example .env.local
-```
-
-Or create `apps/web/.env.local` manually with:
+Create a file at `apps/web/.env.local` with:
 
 ```bash
 # Required
