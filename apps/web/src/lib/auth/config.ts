@@ -12,6 +12,10 @@ export const authConfig: NextAuthOptions = {
     GithubProvider({
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+      // github includes an `iss` parameter in the oauth callback now. openid-client
+      // rejects it unless the provider has an issuer configured, which surfaces as
+      // error=OAuthCallback after the user authorizes.
+      issuer: "https://github.com/login/oauth",
       authorization: {
         params: { scope: "read:user user:email" },
       },

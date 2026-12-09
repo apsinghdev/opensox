@@ -38,6 +38,12 @@ if (!CRON_SECRET) {
   throw new Error("CRON_SECRET is not defined in the environment variables");
 }
 
+if (!process.env.INTERNAL_API_SECRET) {
+  throw new Error(
+    "INTERNAL_API_SECRET is not defined in the environment variables"
+  );
+}
+
 const app = express();
 const PORT = process.env.PORT || 4000;
 const CORS_ORIGINS = process.env.CORS_ORIGINS

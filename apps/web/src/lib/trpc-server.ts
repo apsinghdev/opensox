@@ -12,7 +12,8 @@ export const serverTrpc = createTRPCProxyClient<AppRouter>({
       transformer: superjson,
       url: `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"}/trpc`,
       headers() {
-        return {};
+        const secret = process.env.INTERNAL_API_SECRET;
+        return secret ? { "x-internal-api-secret": secret } : {};
       },
     }),
   ],
