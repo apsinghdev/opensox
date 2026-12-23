@@ -231,7 +231,7 @@ const Pricing = () => {
                 </span>
               </h1>
               <p className="text-2xl font-medium tracking-tight text-text-secondary sm:text-3xl">
-                a small and effective ecosystem for{" "}
+                join a small and effective ecosystem for{" "}
                 <a
                   href="/pitch#my-scale"
                   target="_blank"
@@ -243,7 +243,7 @@ const Pricing = () => {
                 people.
               </p>
               <p className="text-lg font-medium tracking-tight sm:text-xl">
-                learning <span className="text-[#a472ea]">Open Source.</span>{" "}
+                cracking <span className="text-[#a472ea]">Open Source.</span>{" "}
                 <span className="text-[#a472ea]">Build in Public.</span>{" "}
                 <span className="text-[#a472ea]">Indie Hacking.</span>
               </p>
