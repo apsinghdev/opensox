@@ -70,6 +70,7 @@ Then edit `apps/api/.env` and fill in the required values:
 # Required
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/opensox?schema=public"
 JWT_SECRET="replace-with-a-strong-random-secret"
+INTERNAL_API_SECRET="replace-with-a-strong-random-secret"
 
 # Optional (good defaults shown)
 PORT=8080
@@ -84,6 +85,7 @@ GITHUB_PERSONAL_ACCESS_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Notes:
 - DATABASE_URL: point this to your PostgreSQL instance. Example for local Postgres is shown above.
 - JWT_SECRET: generate one, e.g. `openssl rand -base64 32` or `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+- INTERNAL_API_SECRET: must be the same generated value as `apps/web/.env.local`. It authenticates trusted server-to-server auth calls.
 - CORS_ORIGINS: comma-separated list of allowed origins. Keep `http://localhost:3000` for local web app.
 
 ### Frontend (`apps/web/.env.local`)
@@ -96,6 +98,7 @@ NEXT_PUBLIC_API_URL="http://localhost:8080"
 GOOGLE_CLIENT_ID="your-google-oauth-client-id"
 GOOGLE_CLIENT_SECRET="your-google-oauth-client-secret"
 NEXTAUTH_SECRET="replace-with-a-strong-random-secret"
+INTERNAL_API_SECRET="replace-with-a-strong-random-secret"
 
 # Recommended for production (optional for local dev)
 NEXTAUTH_URL="http://localhost:3000"
@@ -110,6 +113,7 @@ Notes:
 - NEXT_PUBLIC_API_URL must point to the backend base URL; the frontend calls `${NEXT_PUBLIC_API_URL}/api/...` for auth and data.
 - Google OAuth: create credentials in Google Cloud Console (OAuth 2.0 Client ID), add Authorized redirect URIs for NextAuth (e.g., `http://localhost:3000/api/auth/callback/google`).
 - NEXTAUTH_SECRET: generate one just like `JWT_SECRET`. It’s used by NextAuth; it can be different from the backend secret.
+- INTERNAL_API_SECRET: must be the same generated value as `apps/api/.env`. It is server-only and must not be exposed as a `NEXT_PUBLIC_*` variable.
 
 After creating these files, restart your dev servers so changes take effect.
 

@@ -5,6 +5,7 @@ interface GoogleAuthInput {
   email: string;
   firstName?: string | undefined;
   authMethod?: string | undefined;
+  providerAccountId?: string | undefined;
 }
 
 interface OAuthAccountInput {
@@ -26,7 +27,42 @@ export const authService = {
    * Creates or updates user and generates JWT token
    */
   async handleGoogleAuth(prisma: any, input: GoogleAuthInput) {
-    const { email, firstName, authMethod } = input;
+    const { email, firstName, authMethod, providerAccountId } = input;
+    const provider = authMethod || "google";
+
+    // a returning provider account owns the user, even if the provider now
+    // reports a different email. email lookup only applies to first sign-ins.
+    if (providerAccountId) {
+      const existingAccount = await prisma.account.findUnique({
+        where: {
+          provider_providerAccountId: {
+            provider,
+            providerAccountId,
+          },
+        },
+        select: { userId: true },
+      });
+
+      if (existingAccount) {
+        const user = await prisma.user.update({
+          where: { id: existingAccount.userId },
+          data: { lastLogin: new Date() },
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            authMethod: true,
+            createdAt: true,
+            lastLogin: true,
+          },
+        });
+
+        return {
+          user,
+          token: generateToken(user.email),
+        };
+      }
+    }
 
     const user = await prisma.user.upsert({
       where: { email },
@@ -36,7 +72,7 @@ export const authService = {
       create: {
         email,
         firstName: firstName || "Opensox User",
-        authMethod: authMethod || "google",
+        authMethod: provider,
         lastLogin: new Date(),
       },
       select: {
@@ -116,7 +152,6 @@ export const authService = {
       createData.session_state = session_state;
     }
 
-    // Prisma rejects upsert with empty update object, so short-circuit to findUnique
     const whereClause = {
       provider_providerAccountId: {
         provider,
@@ -124,27 +159,51 @@ export const authService = {
       },
     };
 
-    if (Object.keys(updateData).length === 0) {
-      const existingAccount = await prisma.account.findUnique({
-        where: whereClause,
-      });
+    const updateExistingAccount = async (existingAccount: any) => {
+      // never let one sign-in take over an oauth account linked to another user
+      if (existingAccount.userId !== userId) {
+        throw new Error("OAuth account is already linked to another user");
+      }
 
-      if (existingAccount) {
+      if (Object.keys(updateData).length === 0) {
         return existingAccount;
       }
 
+      return await prisma.account.update({
+        where: whereClause,
+        data: updateData,
+      });
+    };
+
+    const existingAccount = await prisma.account.findUnique({
+      where: whereClause,
+    });
+
+    if (existingAccount) {
+      return await updateExistingAccount(existingAccount);
+    }
+
+    try {
       return await prisma.account.create({
         data: createData,
       });
+    } catch (error: any) {
+      // two first sign-ins can race past findUnique. the unique constraint
+      // decides the owner; reread and run the same ownership check.
+      if (error?.code !== "P2002") {
+        throw error;
+      }
+
+      const concurrentAccount = await prisma.account.findUnique({
+        where: whereClause,
+      });
+
+      if (!concurrentAccount) {
+        throw error;
+      }
+
+      return await updateExistingAccount(concurrentAccount);
     }
-
-    const account = await prisma.account.upsert({
-      where: whereClause,
-      update: updateData,
-      create: createData,
-    });
-
-    return account;
   },
 
   /**
