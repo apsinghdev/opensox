@@ -36,7 +36,7 @@ export const authRouter = router({
         if (input.providerAccountId) {
           const oauthInput: any = {
             userId: authResult.user.id,
-            provider: "google",
+            provider: input.authMethod || "google",
             providerAccountId: input.providerAccountId,
           };
 
