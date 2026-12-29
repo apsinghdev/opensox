@@ -20,8 +20,7 @@ const ProProjectsPage = (): JSX.Element | null => {
   const router = useRouter();
 
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [{ term, page }, setListParams] = useState({ term: "", page: 1 });
 
   useEffect(() => {
     if (!subscriptionLoading && !isPaidUser) {
@@ -30,19 +29,20 @@ const ProProjectsPage = (): JSX.Element | null => {
   }, [isPaidUser, subscriptionLoading, router]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    const timer = setTimeout(() => {
+      const term = search.trim();
+      setListParams((current) =>
+        current.term === term ? current : { term, page: 1 }
+      );
+    }, 300);
     return () => clearTimeout(timer);
   }, [search]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedSearch]);
 
   const authenticated = !!session?.user && status === "authenticated";
 
   const { data, isLoading, isError } = trpc.proProjects.list.useQuery(
     {
-      search: debouncedSearch || undefined,
+      search: term || undefined,
       page,
       pageSize: PAGE_SIZE,
     },
@@ -56,16 +56,10 @@ const ProProjectsPage = (): JSX.Element | null => {
   const projects = data?.items ?? [];
   const totalPages = data?.totalPages ?? 1;
 
-  const isInitialLoading =
-    subscriptionLoading || (isPaidUser && isLoading && !data);
-
-  if (isInitialLoading) {
+  if (subscriptionLoading) {
     return (
       <div className="w-full h-full flex items-center justify-center bg-ox-content">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-brand-purple border-t-transparent rounded-full animate-spin" />
-          <p className="text-text-secondary text-sm">Loading projects...</p>
-        </div>
+        <ProjectsLoading />
       </div>
     );
   }
@@ -94,10 +88,13 @@ const ProProjectsPage = (): JSX.Element | null => {
           search={search}
           onSearchChange={setSearch}
           projects={projects}
+          isLoading={status === "loading" || isLoading}
           isError={isError}
           page={page}
           totalPages={totalPages}
-          onPageChange={setPage}
+          onPageChange={(page) =>
+            setListParams((current) => ({ ...current, page }))
+          }
         />
       </div>
     </div>
@@ -108,6 +105,7 @@ type ProjectsContentProps = {
   search: string;
   onSearchChange: (value: string) => void;
   projects: ProProject[];
+  isLoading: boolean;
   isError: boolean;
   page: number;
   totalPages: number;
@@ -118,6 +116,7 @@ function ProjectsContent({
   search,
   onSearchChange,
   projects,
+  isLoading,
   isError,
   page,
   totalPages,
@@ -137,7 +136,11 @@ function ProjectsContent({
         />
       </div>
 
-      {isError ? (
+      {isLoading ? (
+        <div className="py-16">
+          <ProjectsLoading />
+        </div>
+      ) : isError ? (
         <p className="text-text-secondary text-center py-16">
           Failed to load projects. Please try again later.
         </p>
@@ -167,6 +170,15 @@ function ProjectsContent({
         </p>
       )}
     </>
+  );
+}
+
+function ProjectsLoading(): JSX.Element {
+  return (
+    <div role="status" className="flex flex-col items-center gap-4">
+      <div className="w-8 h-8 border-2 border-brand-purple border-t-transparent rounded-full animate-spin" />
+      <p className="text-text-secondary text-sm">Loading projects...</p>
+    </div>
   );
 }
 
