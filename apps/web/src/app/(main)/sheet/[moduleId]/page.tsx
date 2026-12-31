@@ -4,6 +4,7 @@ import { SheetModuleHeader } from "@/components/sheet/SheetModuleHeader";
 import { SheetContentRenderer } from "@/components/sheet/SheetContentRenderer";
 import styles from "./sheet-content.module.css";
 import { canonicalMetadata } from "@/lib/seo";
+import Link from 'next/link';
 
 interface PageProps {
   params: Promise<{ moduleId: string }>;
@@ -24,7 +25,10 @@ export default async function SheetModulePage({ params }: PageProps) {
   if (!sheetModule || sheetModule.comingSoon) {
     notFound();
   }
-
+  const availableModules=sheetModules.filter((m)=>!m.comingSoon);
+  const currentIndex=availableModules.findIndex((m=>m.id==moduleId));
+  const prevModule= (currentIndex>0)? availableModules[currentIndex-1] : null;
+  const nextModule=(currentIndex>=0 && currentIndex< availableModules.length-1) ?availableModules[currentIndex+1]:null;
   return (
     <>
       <div className="min-h-screen bg-surface-primary">
@@ -63,6 +67,32 @@ export default async function SheetModulePage({ params }: PageProps) {
               className={styles.sheetContent}
               content={sheetModule.docContent}
             />
+            {(prevModule || nextModule) && (
+            <nav
+              aria-label="Module navigation"
+              className="mt-12 pt-6 border-t border-white/10 flex items-center justify-between gap-4"
+            >
+              {prevModule ? (
+                <Link
+                  href={`/sheet/${prevModule.id}`}
+                  className="text-brand-purple-light hover:text-brand-purple transition-colors"
+                >
+                  ← Previous: {prevModule.name}
+                </Link>
+              ) : (
+                <div />
+              )}
+
+              {nextModule && (
+                <Link
+                  href={`/sheet/${nextModule.id}`}
+                  className="text-brand-purple-light hover:text-brand-purple transition-colors text-right"
+                >
+                  Next: {nextModule.name} →
+                </Link>
+              )}
+            </nav>
+          )}
           </article>
         </div>
       </div>
